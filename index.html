@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save Slot Kit · 存档演示</title>
+<style>
+body{background:#101824;color:#eef4fb;font:16px/1.6 system-ui;margin:10vh auto;padding:0 5%;max-width:680px}
+small,output{color:#8be2ce;letter-spacing:.08em}
+h1{font-size:clamp(30px,6vw,48px);margin:.35em 0}
+section{display:flex;align-items:center;gap:10px;padding:20px 0;border-bottom:1px solid #344358}
+span{flex:1}button{background:#90edd4;border:none;border-radius:8px;color:#122934;font:inherit;padding:8px 14px;cursor:pointer}
+button+button{background:#26394d;color:white}button:disabled{opacity:.45;cursor:default}
+output{display:block;margin-top:24px}
+</style>
+<main>
+<small>SAVE SLOT KIT / 本机演示</small>
+<h1>当前关卡 <b id="level">1</b></h1>
+<button id="next">前进一关 →</button>
+<p>保存进度，再前进几关。读取任一存档即可回到对应关卡。</p>
+<div id="rows"></div>
+<output id="note" aria-live="polite">刷新页面后，存档仍可读取。</output>
+</main>
+<script type="module">
+import {createSlots} from './slots.mjs';
+const $ = id => document.getElementById(id);
+const note = $('note');
+let level = 1;
+$('next').onclick = () => $('level').textContent = ++level;
+function attempt(fn) {
+  try { fn(); } catch (e) { note.textContent = '存储操作失败 · ' + e.message; }
+}
+attempt(() => {
+  const slots = createSlots({name:'demo', validate:s => Number.isSafeInteger(s.level) && s.level > 0});
+  function draw() {
+    const entries = slots.list();
+    $('rows').replaceChildren();
+    for (const {slot, status, state} of entries) {
+      const row = document.createElement('section');
+      const text = document.createElement('span');
+      text.textContent = '存档 0' + slot + ' · ' + (state ? '第 ' + state.level + ' 关' :
+        status === 'empty' ? '空位' : '已保护');
+      row.append(text);
+      for (const save of [true, false]) {
+        const b = document.createElement('button');
+        b.textContent = save ? '保存' : '读取';
+        b.disabled = status !== 'ready' && !(save && status === 'empty');
+        b.onclick = () => attempt(() => {
+          if (save) slots.save(slot, {level});
+          else {
+            const current = slots.load(slot);
+            if (!current) return draw();
+            $('level').textContent = level = current.level;
+          }
+          note.textContent = (save ? '已保存到' : '已读取') + '存档 0' + slot;
+          draw();
+        });
+        row.append(b);
+      }
+      $('rows').append(row);
+    }
+  }
+  draw();
+});
+</script>
+</html>
