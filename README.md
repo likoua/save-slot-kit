@@ -10,6 +10,10 @@ A dependency-free ES module for browser games.
 
 ## 运行演示
 
+**[在线演示（无需安装）](https://likoua.github.io/save-slot-kit/)** · 直接在浏览器体验三个存档槽。演示进度仅保存在当前浏览器，不上传或同步任何游戏存档。
+
+如需离线运行：
+
 在仓库目录运行以下命令，用浏览器打开 [本机演示](http://127.0.0.1:8080/)。ES 模块需要 HTTP 环境。
 
 ~~~sh
